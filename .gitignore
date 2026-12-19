@@ -1,0 +1,11 @@
+# Trae 生成的临时分享包，不入库
+.trae-html-share-packages/
+
+# macOS
+.DS_Store
+
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/

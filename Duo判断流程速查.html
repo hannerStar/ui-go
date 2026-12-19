@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iPhone Duo 适配全景 —— 特性 / 流程 / 属性速查</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --ink: #1c2230;
+    --sub: #667085;
+    --line: #e4e7ec;
+    --blue: #3b82f6;
+    --blue-bg: #eff6ff;
+    --green: #10b981;
+    --green-bg: #ecfdf5;
+    --amber: #f59e0b;
+    --amber-bg: #fffbeb;
+    --purple: #8b5cf6;
+    --purple-bg: #f5f3ff;
+    --red: #ef4444;
+    --red-bg: #fef2f2;
+    --teal: #0d9488;
+    --teal-bg: #f0fdfa;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Microsoft YaHei", sans-serif;
+    line-height: 1.7; font-size: 15px;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 48px 26px 100px; }
+  h1 { font-size: 30px; margin: 0 0 8px; letter-spacing: -0.5px; }
+  h2 {
+    font-size: 21px; margin: 60px 0 20px; padding-bottom: 10px;
+    border-bottom: 2px solid var(--line); scroll-margin-top: 20px;
+  }
+  h2 .num {
+    display: inline-flex; width: 30px; height: 30px; margin-right: 12px;
+    align-items: center; justify-content: center; border-radius: 8px;
+    background: var(--ink); color: #fff; font-size: 15px; vertical-align: 2px;
+  }
+  h3 { font-size: 16.5px; margin: 34px 0 12px; }
+  p { margin: 10px 0; }
+  code {
+    font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 0.88em;
+    background: #f1f3f6; padding: 1.5px 6px; border-radius: 5px; color: #0f172a;
+  }
+  .lead { color: var(--sub); font-size: 15.5px; }
+
+  /* 目录 */
+  .toc {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px 24px; margin-top: 26px;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 30px;
+  }
+  .toc a { color: #374151; text-decoration: none; font-size: 14px; padding: 3px 0; }
+  .toc a:hover { color: var(--blue); }
+  .toc a .n { color: var(--sub); font-family: ui-monospace, monospace; margin-right: 8px; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px 20px;
+  }
+  .card h4 { margin: 0 0 6px; font-size: 15.5px; }
+  .card .file { font-family: ui-monospace, monospace; font-size: 12.5px; color: var(--sub); }
+  .card p { margin: 10px 0 0; font-size: 13.8px; color: #374151; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .tag { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 99px; margin-bottom: 8px; }
+  .t-view { background: var(--blue-bg); color: #1d4ed8; }
+  .t-env  { background: var(--green-bg); color: #047857; }
+  .t-model{ background: var(--purple-bg); color: #6d28d9; }
+
+  /* 通用表格 */
+  table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin-top: 8px; }
+  th, td { text-align: left; padding: 11px 16px; font-size: 13.8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: #f2f4f7; font-size: 12.5px; color: #475467; font-weight: 700; }
+  tr:last-child td { border-bottom: none; }
+  td.no { color: var(--red); font-weight: 600; }
+  td.yes { color: #047857; font-weight: 600; }
+
+  /* 姿态示意 */
+  .poses { display: flex; gap: 40px; flex-wrap: wrap; margin: 18px 0 4px; }
+  .pose { text-align: center; }
+  .pose .shape { height: 130px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+  .pose .lbl { font-size: 13px; font-weight: 700; }
+  .pose .sub { font-size: 12px; color: var(--sub); }
+  .dev-outer { width: 62px; height: 120px; border: 3px solid #94a3b8; border-radius: 12px; background: #fff; position: relative; }
+  .dev-outer::after { content: ""; position: absolute; inset: 5px; border-radius: 8px; background: #e2e8f0; }
+  .dev-pair { display: flex; gap: 3px; }
+  .dev-pair .half { width: 72px; height: 118px; border: 3px solid #94a3b8; border-radius: 12px 4px 4px 12px; background: #fff; position: relative; }
+  .dev-pair .half:last-child { border-radius: 4px 12px 12px 4px; }
+  .dev-pair .half::after { content: ""; position: absolute; inset: 5px; border-radius: 8px 3px 3px 8px; background: #dbeafe; }
+  .dev-pair .half:last-child::after { border-radius: 3px 8px 8px 3px; }
+  .dev-open { width: 178px; height: 118px; border: 3px solid #94a3b8; border-radius: 14px; background: #fff; position: relative; }
+  .dev-open::after { content: ""; position: absolute; inset: 5px; border-radius: 10px; background: #e0e7ff; }
+  .fold-line { position: absolute; top: 8%; bottom: 8%; left: 50%; width: 2px; background: repeating-linear-gradient(to bottom, #f59e0b 0 4px, transparent 4px 8px); transform: translateX(-50%); z-index: 2; }
+
+  /* 竖栏示意 */
+  .vbar-demo { display: flex; gap: 26px; align-items: flex-end; margin-top: 12px; }
+  .screen { border: 2px solid #cbd5e1; border-radius: 12px; background: #fff; position: relative; overflow: hidden; }
+  .screen.portrait { width: 150px; height: 200px; }
+  .screen.land { width: 240px; height: 150px; }
+  .hbar-top, .hbar-bottom { position: absolute; left: 8%; right: 8%; height: 12px; border-radius: 4px; background: #cbd5e1; }
+  .hbar-top { top: 8px; }
+  .hbar-bottom { bottom: 8px; }
+  .vstrip { position: absolute; top: 6px; bottom: 6px; width: 22px; border-radius: 5px; background: #dbeafe; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 5px 0; }
+  .vstrip.right { right: 6px; }
+  .vstrip.left  { left: 6px; }
+  .vstrip i { width: 11px; height: 11px; border-radius: 50%; background: #93c5fd; display: block; }
+  .cap { font-size: 12.5px; color: var(--sub); margin-top: 8px; text-align: center; }
+
+  /* 流程 */
+  .flow { display: flex; flex-direction: column; }
+  .step { position: relative; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: 10px; padding: 13px 18px; }
+  .step .who { font-size: 11.5px; font-weight: 700; color: var(--blue); text-transform: uppercase; letter-spacing: .4px; }
+  .step .code { font-family: ui-monospace, monospace; font-size: 13.5px; }
+  .step .note { font-size: 13px; color: var(--sub); margin-top: 3px; }
+  .step.env { border-left-color: var(--green); } .step.env .who { color: var(--green); }
+  .step.sys { border-left-color: var(--amber); } .step.sys .who { color: #b45309; }
+  .arrow { text-align: center; color: #9ca3af; font-size: 15px; padding: 7px 0; }
+
+  /* 属性地图 */
+  .props { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .prop-col { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .prop-col h4 { margin: 0 0 12px; font-size: 14px; }
+  .prop { padding: 9px 0; border-bottom: 1px dashed var(--line); }
+  .prop:last-child { border-bottom: none; }
+  .prop .name { font-family: ui-monospace, monospace; font-size: 13px; font-weight: 600; }
+  .prop .kind { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 99px; margin-left: 6px; }
+  .k-store { background: #eef2ff; color: #4338ca; }
+  .k-calc  { background: #fef3c7; color: #b45309; }
+  .k-priv  { background: #f3f4f6; color: #6b7280; }
+  .prop .desc { font-size: 12.8px; color: var(--sub); margin-top: 2px; }
+
+  .formula { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; }
+  .formula .rule { font-family: ui-monospace, monospace; font-size: 15px; font-weight: 600; }
+  .formula .why { font-size: 13px; color: var(--sub); margin-top: 6px; }
+  .hl { background: #fde68a; padding: 0 4px; border-radius: 4px; }
+
+  .confuse { display: grid; gap: 10px; }
+  .confuse .row { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--red); border-radius: 10px; padding: 12px 18px; font-size: 13.8px; }
+  .confuse .row .sep { color: var(--red); font-weight: 700; margin: 0 6px; }
+  .confuse .row .fix { color: #047857; display: block; margin-top: 5px; font-size: 13px; }
+  .warn { background: var(--amber-bg); border: 1px solid #fde68a; border-radius: 10px; padding: 14px 18px; font-size: 13.8px; color: #92400e; margin-top: 14px; }
+  .tip  { background: var(--teal-bg); border: 1px solid #99f6e4; border-radius: 10px; padding: 14px 18px; font-size: 13.8px; color: #115e59; margin-top: 14px; }
+  .danger { background: var(--red-bg); border: 1px solid #fecaca; border-radius: 10px; padding: 14px 18px; font-size: 13.8px; color: #991b1b; margin-top: 14px; }
+
+  ul.tight { margin: 10px 0; padding-left: 22px; }
+  ul.tight li { margin: 5px 0; font-size: 14px; }
+  .pill { display:inline-block; font-size:12px; font-weight:700; padding:1px 8px; border-radius:99px; background:#eef2ff; color:#4338ca; margin-right:6px; }
+  @media (max-width: 900px) {
+    .grid3, .props, .toc { grid-template-columns: 1fr; }
+    .grid2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>iPhone Duo 适配全景</h1>
+  <p class="lead">从「这台设备有什么特性」到「我们的代码怎么判断」的完整地图。主线一句话：
+    <b>信号进来 → 收敛成一个 <code>invalidate</code> → 到 layout 时统一读 reservedRegions → 算出一个 state 发出去</b>。判断永远只有一处来源。</p>
+
+  <div class="toc">
+    <a href="#s1"><span class="n">01</span>Duo 是什么：两屏 + 铰链 + 姿态</a>
+    <a href="#s2"><span class="n">02</span>特性 A：尺寸类别（两条分支）</a>
+    <a href="#s3"><span class="n">03</span>特性 B：Reserved Regions（折痕 / 相机）</a>
+    <a href="#s4"><span class="n">04</span>特性 C：竖栏 Vertical Bars</a>
+    <a href="#s5"><span class="n">05</span>特性 D：Hinge API（只做交互）</a>
+    <a href="#s6"><span class="n">06</span>特性 E：Arrangement（分栏容器）</a>
+    <a href="#s7"><span class="n">07</span>特性 F：不对称安全区 + Split View</a>
+    <a href="#s8"><span class="n">08</span>特性 G：该丢掉的老写法</a>
+    <a href="#s9"><span class="n">09</span>落到本项目的映射</a>
+    <a href="#s10"><span class="n">10</span>一次事件的完整链路</a>
+    <a href="#s11"><span class="n">11</span>六个监听入口</a>
+    <a href="#s12"><span class="n">12</span>属性地图</a>
+    <a href="#s13"><span class="n">13</span>三条判断式</a>
+    <a href="#s14"><span class="n">14</span>最容易记混的几组</a>
+    <a href="#s15"><span class="n">15</span>自检清单</a>
+  </div>
+
+  <!-- 01 -->
+  <h2 id="s1"><span class="num">01</span>Duo 是什么：两屏 + 铰链 + 姿态</h2>
+
+  <p>iPhone Duo 是 Apple 第一台折叠 iPhone，随 <b>iOS 27.1</b> 一起出货（约 10 月 23 日）。它对开发者的核心冲击是：<b>你的 app 不再只有一种尺寸</b>。它有两块屏、一根中心铰链、以及无数中间姿态。</p>
+
+  <h3>两块屏</h3>
+  <table>
+    <tr><th>屏幕</th><th>尺寸类别</th><th>比例</th><th>说明</th></tr>
+    <tr><td><b>外屏</b> outer display</td><td><code>compact</code> width</td><td>约 1.45（2034×1398）</td><td>合起来时用。接近 3:2，比普通 iPhone 宽得多。</td></tr>
+    <tr><td><b>内屏</b> inner display</td><td><code>regular</code> width（两个维度都 regular）</td><td>约 1.42（2670×1878）</td><td>展开时用。比 iPad(1.33) 竖，比 iPhone(2.17) 胖。</td></tr>
+  </table>
+  <div class="tip"><b>第一个反直觉点：</b>内屏展开后 <code>horizontalSizeClass</code> 是 <b>regular</b>，不是 iPhone 一贯的 compact。所以「用 iPad 才走的两栏布局」在 Duo 展开时会自动生效——这是好事，别去阻止它。</div>
+
+  <h3>一根铰链 + 三种姿态（poses）</h3>
+  <div class="poses">
+    <div class="pose">
+      <div class="shape"><div class="dev-outer"></div></div>
+      <div class="lbl">closed 折叠</div>
+      <div class="sub">外屏 · compact</div>
+    </div>
+    <div class="pose">
+      <div class="shape">
+        <div class="dev-open" style="width:130px;">
+          <div class="fold-line"></div>
+        </div>
+      </div>
+      <div class="lbl">partiallyOpen 半折</div>
+      <div class="sub">折痕 active</div>
+    </div>
+    <div class="pose">
+      <div class="shape"><div class="dev-open"></div></div>
+      <div class="lbl">fullyOpen 全平</div>
+      <div class="sub">内屏 · regular</div>
+    </div>
+  </div>
+  <p>Apple 工程师说得很明确：<b>没有哪个 API 直接告诉你「现在是 book 姿态还是 table 姿态」</b>。姿态变化到你这儿，就是 <b>size class 和 trait 的变化</b>。所以别去找「姿态 API」，去找 trait 和 reserved regions。</p>
+
+  <!-- 02 -->
+  <h2 id="s2"><span class="num">02</span>特性 A：尺寸类别 —— 两条分支打天下</h2>
+  <p>Duo 的适配不是「每种姿态一套布局」，而是<b>只有两条分支</b>：</p>
+  <div class="grid2" style="margin-top:14px">
+    <div class="card">
+      <span class="tag t-view">分支 1</span>
+      <h4>compact width</h4>
+      <div class="file">外屏（折叠时）</div>
+      <p>就是你原来的 iPhone 布局。单栏、底部 tab、栈式导航。</p>
+    </div>
+    <div class="card">
+      <span class="tag t-env">分支 2</span>
+      <h4>regular width</h4>
+      <div class="file">内屏（展开时）</div>
+      <p>可以用两栏 / 侧栏 / 更大的内容区。跟 iPad 的 regular 共用同一套逻辑。</p>
+    </div>
+  </div>
+  <div class="danger"><b>不要按以下方式分支：</b>界面 idiom（<code>userInterfaceIdiom</code>）、屏幕方向（<code>interfaceOrientation</code>）、<code>UIScreen.main.bounds</code>。Duo 会「缩放」而不是「旋转」你的 app，方向判断会错乱。<b>一律用 size class。</b></div>
+  <p>还有一层：Duo 支持 <b>Split View 50/50 分屏</b>，但 Apple <b>没有公布</b> 50/50 时的 size class。所以对分屏场景，靠 size class 推断不可靠 —— 要转向下面的特性 B。</p>
+
+  <!-- 03 -->
+  <h2 id="s3"><span class="num">03</span>特性 B：Reserved Regions —— 折痕与相机</h2>
+  <p class="lead">这是 Duo 最核心、也是本项目判断来源的新概念。设备的物理特征会「切」掉一块显示区域，Apple 把这块叫 <b>reserved region</b>。</p>
+
+  <h3>两种 kind</h3>
+  <table>
+    <tr><th>kind</th><th>是什么</th><th>何时 active</th><th>怎么用</th></tr>
+    <tr>
+      <td><code>.division</code></td>
+      <td><b>折痕</b>。把可用区分成左右 / 上下两块。</td>
+      <td>只在<b>部分折叠</b>时 active。全平展开时 <code>isActive == false</code> 且<b>宽度为 0</b>，但区域本身还在。</td>
+      <td>active 时把内容分到两侧；inactive 时可用来判断「这是不是可折叠设备」。</td>
+    </tr>
+    <tr>
+      <td><code>.occlusion</code></td>
+      <td><b>内屏 FaceTime 相机</b>。</td>
+      <td>只在相机工作中时 active。</td>
+      <td>别把重要内容放进这个矩形。</td>
+    </tr>
+    <tr>
+      <td><code>.occlusion</code>（外屏）</td>
+      <td><b>外屏相机</b>。</td>
+      <td><b>永久</b>存在。</td>
+      <td>系统会自动处理，你的控件在侧条里就不会被压。</td>
+    </tr>
+  </table>
+
+  <div class="warn"><b>最容易踩的坑：</b>division 全平时是 inactive 且宽度 0。如果你用 <code>isActive</code> 去判断「是不是 Duo」，全平展开时就会判成「不是 Duo」。<b>要用「区域是否存在（含 inactive）」去判机型</b>，用「是否 active」去判当前是否分屏。</div>
+
+  <h3>查询 API</h3>
+  <ul class="tight">
+    <li>UIKit：<code>view.reservedRegions(kind:options:)</code>，<code>options: .includeInactive</code> 会把非活动区域也返回。</li>
+    <li>SwiftUI：<code>GeometryProxy.reservedRegions(...)</code> / <code>ReservedRegion</code>。</li>
+    <li>每个 region 有 <code>frame</code> / <code>margins</code> / <code>kind</code> / <code>id</code> / <code>isActive</code>。</li>
+    <li><b>时序</b>：reserved regions 在<b>首次 layout pass 之后</b>才可用，不能在 <code>viewDidLoad</code> 里读。</li>
+    <li>竖折 / 横折靠形状判断：<code>frame.height &gt; frame.width</code> → 竖折。</li>
+  </ul>
+  <div class="tip"><b>什么时候才需要它：</b>Apple 建议优先用系统容器（split view、tab bar、navigation stack、arrangement），它们会自己避开折痕。<b>只有当你手工摆放高优先级控件</b>——自定义 bar、自定义底部 sheet、edge-to-edge 布局——才需要直接查。</div>
+
+  <!-- 04 -->
+  <h2 id="s4"><span class="num">04</span>特性 C：竖栏 Vertical Bars</h2>
+  <p>iPhone Duo 把「导航栏 / 工具栏 / Tab Bar」在特定姿态下<b>从上下搬到侧边</b>，竖着排成一列。这是 Duo 观感上最大的变化。</p>
+
+  <h3>什么时候变竖栏</h3>
+  <table>
+    <tr><th>场景</th><th>bar 位置</th></tr>
+    <tr><td>内屏 · 竖屏</td><td class="yes">保持水平：顶部 toolbar + 底部 tab bar</td></tr>
+    <tr><td>外屏 · 竖屏</td><td class="no">变竖栏</td></tr>
+    <tr><td>外屏 · 横屏</td><td class="no">变竖栏</td></tr>
+    <tr><td>内屏 · 横屏</td><td class="no">变竖栏</td></tr>
+  </table>
+
+  <div class="vbar-demo">
+    <div class="pose">
+      <div class="screen portrait">
+        <div class="hbar-top"></div><div class="hbar-bottom"></div>
+      </div>
+      <div class="cap">内屏竖屏：水平（唯一保留）</div>
+    </div>
+    <div class="pose">
+      <div class="screen land">
+        <div class="vstrip right"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="cap">横屏 / 外屏：竖栏（可左可右）</div>
+    </div>
+  </div>
+
+  <h3>竖栏的关键事实</h3>
+  <ul class="tight">
+    <li>竖栏里<b>从上到下</b>：导航按钮 → 工具栏项 → tab bar，和状态栏、灵动岛<b>共用同一条侧边</b>。</li>
+    <li>宽约 <b>84pt</b>，控件是 48pt 圆形 / 48pt 宽的胶囊，离内边缘 12pt、彼此间隔 12pt。</li>
+    <li><b>侧边可以是左也可以是右</b>：横屏和 Split View 时可能在左边。<b>不要假设在哪一侧</b>，逐边处理安全区。</li>
+    <li><b>只有系统容器拥有的 bar 才会被自动接管</b>。你自己 <code>addSubview</code> 搭的 <code>UITabBar</code> / <code>UIToolbar</code> / 自绘导航栏<b>不会被系统搬进竖栏</b>。</li>
+    <li>空间不够时（外屏横屏、键盘弹出、PiP 占据顶部）会发生<b>溢出</b>，用 <code>visibilityPriority</code> 决定谁先被收进「更多」。</li>
+    <li>相关的 opt-out / 压缩行为 API 属 iOS 27.1：<code>toolbarVerticalBehavior</code>、<code>preferredVerticalBarBehavior</code>、<code>toolbarCompressionBehavior</code> 等。</li>
+  </ul>
+  <div class="danger"><b>与本项目直接相关：</b>你们原来的自定义 TabBar 是手搭的，<b>系统不会把它搬进竖栏</b>；而如果改用「系统容器里的 tab bar」，又会遇到 iPhone 上「超过 5 个 tab 自动收进 More」的限制。这正是第 09 节要解决的矛盾。</div>
+
+  <!-- 05 -->
+  <h2 id="s5"><span class="num">05</span>特性 D：Hinge API —— 只做交互，不做布局</h2>
+  <p>铰链角度是可以读的，但 Apple 三令五申它的用途边界。</p>
+  <div class="grid2">
+    <div class="card">
+      <span class="tag" style="background:var(--green-bg);color:#047857">该用</span>
+      <h4>交互与效果</h4>
+      <p>视差、跟折叠联动的动画、模仿「摇把」的交互、随折叠开合的相机快门。这些才用铰链角度。</p>
+    </div>
+    <div class="card">
+      <span class="tag" style="background:var(--red-bg);color:#b91c1c">不该用</span>
+      <h4>布局</h4>
+      <p>不要用铰链角度去算内容该怎么摆。布局必须用 <b>reserved regions</b> 和 <b>arrangement</b>。</p>
+    </div>
+  </div>
+  <h3>API 细节</h3>
+  <ul class="tight">
+    <li>UIKit：<code>UIHingeInteraction</code>（必须 <code>addInteraction</code>，不注册就收不到回调）。</li>
+    <li>SwiftUI：<code>onHingeChange</code>。</li>
+    <li>回调给两样东西：一个 <b>status</b>（<code>closed</code> / <code>partiallyOpen</code> / <code>fullyOpen</code>）和一个<b>连续角度</b>。</li>
+    <li><b>hinge 可能是 <code>nil</code></b>（设备没有铰链），使用前必须判空。</li>
+  </ul>
+  <div class="tip"><b>本项目的用法刚好正确：</b><code>UIHingeInteraction</code> 只被用来「在姿态变化时兜底触发一次重排」，真正的几何判断仍然全部来自 reserved regions。符合 Apple 的边界。</div>
+
+  <!-- 06 -->
+  <h2 id="s6"><span class="num">06</span>特性 E：Arrangement —— 系统给的分栏容器</h2>
+  <p>当你有「主内容 + 次内容」两块，想让它们随折叠自动左右分 / 前后叠时，用 arrangement，别自己算。</p>
+  <table>
+    <tr><th>类型</th><th>行为</th></tr>
+    <tr><td><b>split</b> 分栏</td><td>宽 &gt; 高时左右分，高 &gt; 宽时上下分。部分折叠时两块分别落入两侧。</td></tr>
+    <tr><td><b>overlay</b> 叠加</td><td>部分折叠时两块各占一侧；其余时候主视图叠在次视图上。</td></tr>
+  </table>
+  <p>UIKit：<code>UIArrangementViewController</code>；SwiftUI：<code>ArrangementView</code>。</p>
+  <div class="tip"><b>优先顺序：</b>系统容器 → 普通安全区 → arrangement → 实在要自己摆才上 reserved regions。层级越靠前，越省事。</div>
+
+  <!-- 07 -->
+  <h2 id="s7"><span class="num">07</span>特性 F：不对称安全区 + Split View</h2>
+  <p>因为竖栏 / 控件集中在<b>一条边</b>，Duo 上可用内容区是<b>不对称</b>的。Apple 原文：<i>“Safe areas and layout margins are often asymmetric on iPhone Duo, so handle each side independently.”</i></p>
+
+  <h3>三个必须搞清的事实</h3>
+  <ul class="tight">
+    <li><b>safe area 是「每个 view 各自」的。</b>VC 的 root view 上的 <code>safeAreaInsets</code> 包含了状态栏、可见 bar、以及你设的 <code>additionalSafeAreaInsets</code>；其它 view 只反映被遮挡的部分；不在层级里或没上屏时是 0。</li>
+    <li><b><code>view.safeAreaInsets</code> ≠ <code>window.safeAreaInsets</code>。</b>实测：有 leading bar 时 <code>view.left = 84</code>，而 <code>window.left = 0</code>。要拿分屏不对称安全区，读<b>应用根 view</b>，别读 window。</li>
+    <li><b>safe area 不含折痕。</b>折痕是 reserved region，两码事。</li>
+  </ul>
+
+  <h3>Split View 双应用</h3>
+  <p>内屏可以左右各放一个 app。此时<b>每个 app 的控件都贴在各自的外侧边缘</b>——左边那个 app，控件就在左边，安全区也在左边。所以同一个 app 可能出现 left inset 是 84、right 是 0 的情形。<b>绝不要用「一边的 inset 乘 2」当作两边</b>。</p>
+  <div class="warn"><b>注意：</b><code>additionalSafeAreaInsets</code> 只沿 <b>child VC 树</b>向下传播，是「增量」不是「新值」。presented VC 不在 <code>children</code> 里（它的 containerView 直接挂在 window 上），父级的增量传不进去，必须自己设。这就是为什么本项目的布局度量要收敛成唯一一份 <code>DuoLayoutMetrics</code>，让 BaseNav 和 present 出来的顶层 VC 共用。</div>
+
+  <!-- 08 -->
+  <h2 id="s8"><span class="num">08</span>特性 G：该丢掉的老写法</h2>
+  <table>
+    <tr><th>老写法</th><th>问题</th><th>换成</th></tr>
+    <tr><td><code>UIScreen.main.bounds</code></td><td>分屏 / 缩放时不准</td><td>本地几何：<code>view.bounds</code> + size class</td></tr>
+    <tr><td><code>userInterfaceIdiom</code> 分支</td><td>Duo 是 iPhone idiom，但行为像 iPad</td><td>size class</td></tr>
+    <tr><td><code>interfaceOrientation</code> 分支</td><td>Duo 会缩放而非旋转</td><td>size class / 局部几何</td></tr>
+    <tr><td>手搭 bar 后假设它在底部</td><td>系统会把它挪到侧边竖栏</td><td>用系统容器 bar，或自己处理竖栏</td></tr>
+    <tr><td>一边 inset 乘 2 当两边</td><td>安全区在 Duo 上不对称</td><td>逐边读取，独立处理</td></tr>
+    <tr><td>在 <code>viewDidLoad</code> 读 reserved regions</td><td>首次 layout 前全是空</td><td>在 <code>layoutSubviews</code> / layout pass 里读</td></tr>
+  </table>
+
+  <!-- 09 -->
+  <h2 id="s9"><span class="num">09</span>落到本项目的映射：特性 ↔ 代码</h2>
+  <p>把上面的特性对到我们三个文件，就知道每段代码在响应哪条特性。</p>
+  <table>
+    <tr><th>Duo 特性</th><th>系统 API</th><th>本项目落点</th></tr>
+    <tr>
+      <td>尺寸类别（两条分支）</td>
+      <td><code>registerForTraitChanges([UITraitHorizontalSizeClass, UITraitVerticalSizeClass])</code></td>
+      <td><code>DuoMonitorView.commonInit</code> 注册 → <code>invalidate(.trait)</code> → <code>state.horizontalSizeClass / verticalSizeClass</code></td>
+    </tr>
+    <tr>
+      <td>Reserved Regions（折痕）</td>
+      <td><code>reservedRegions(kind: .division, options: .includeInactive)</code></td>
+      <td><code>duoReservedRegions(.division)</code> → <code>updateConstants()</code> → <code>fold</code> / <code>hasDivisionRegion</code></td>
+    </tr>
+    <tr>
+      <td>Reserved Regions（相机遮挡）</td>
+      <td><code>reservedRegions(kind: .occlusion, ...)</code></td>
+      <td><code>duoReservedRegions(.occlusion)</code> → <code>occlusion</code></td>
+    </tr>
+    <tr>
+      <td>Hinge（只做交互）</td>
+      <td><code>UIHingeInteraction</code> + <code>addInteraction</code></td>
+      <td><code>hingeStatusDidChange(status)</code> → 仅 <code>invalidate(.hinge)</code>，不参与几何计算</td>
+    </tr>
+    <tr>
+      <td>不对称安全区</td>
+      <td><code>view.safeAreaInsets</code>（读应用根 view）</td>
+      <td><code>duoSafeAreaInsets</code> → <code>state.safeAreaInsets</code> → <code>DuoLayoutMetrics</code></td>
+    </tr>
+    <tr>
+      <td>竖栏（系统接管系统 bar）</td>
+      <td>系统容器的 navigation / toolbar / tabbar</td>
+      <td>我们手搭的 TabBar 不被接管 → 需要自己做形态切换（见第 04 节提醒）</td>
+    </tr>
+  </table>
+
+  <!-- 10 -->
+  <h2 id="s10"><span class="num">10</span>一次事件的完整链路</h2>
+  <div class="flow">
+    <div class="step">
+      <div class="who">触发源</div>
+      <div class="code">layoutSubviews · safeAreaInsetsDidChange · traitCollectionDidChange · registerForTraitChanges · UIHingeInteraction · hasSeenDuoMarket</div>
+      <div class="note">六种入口，任意一个变化都会开跑。</div>
+    </div>
+    <div class="arrow">▼</div>
+    <div class="step env">
+      <div class="who">Environment · 收敛</div>
+      <div class="code">invalidate(reason) → host?.duoSetNeedsLayout()</div>
+      <div class="note">只记「原因」并请求重排，不算任何东西。所有入口都汇聚到这一条路。</div>
+    </div>
+    <div class="arrow">▼&nbsp;<span style="font-size:12px;color:#9ca3af">系统调度</span></div>
+    <div class="step sys">
+      <div class="who">UIKit · 布局 pass</div>
+      <div class="code">layoutSubviews()</div>
+      <div class="note">View 收到后依次调下面两步（顺序不能换）。</div>
+    </div>
+    <div class="arrow">▼</div>
+    <div class="step env">
+      <div class="who">Environment · 读真值</div>
+      <div class="code">updateConstants()</div>
+      <div class="note">读 reservedRegions，刷新 <code>fold</code> / <code>occlusion</code> / <code>hasDivisionRegion</code>。有变化就再 <code>setNeedsLayout()</code>。<b>所有几何判断的唯一来源。</b></div>
+    </div>
+    <div class="arrow">▼</div>
+    <div class="step env">
+      <div class="who">Environment · 出结果</div>
+      <div class="code">refresh()</div>
+      <div class="note">置 <code>hasCompletedFirstLayout = true</code> → buildState() 算快照 → 与旧值不同才 <code>statePublisher.send()</code> → dispatch 走 Duo / 非 Duo。</div>
+    </div>
+    <div class="arrow">▼</div>
+    <div class="step">
+      <div class="who">订阅者收到</div>
+      <div class="code">environment.statePublisher.sink { state in ... }</div>
+      <div class="note">TabBar、nav、业务 VC 都订阅这一份，不各自读系统。</div>
+    </div>
+  </div>
+
+  <!-- 11 -->
+  <h2 id="s11"><span class="num">11</span>六个监听入口（谁 → 做什么）</h2>
+  <table>
+    <tr><th>入口</th><th>谁监听</th><th>转发成什么</th><th>为什么需要</th></tr>
+    <tr><td><code>layoutSubviews</code></td><td>View</td><td>直接调 <code>updateConstants()</code> + <code>refresh()</code></td><td>唯一能读到 reservedRegions 的时机</td></tr>
+    <tr><td><code>safeAreaInsetsDidChange</code></td><td>View</td><td><code>invalidate(.safeArea)</code></td><td>安全区变化（含 Split View 不对称）</td></tr>
+    <tr><td><code>traitCollectionDidChange</code></td><td>View</td><td><code>invalidate(.trait)</code></td><td>兜底未注册的 trait</td></tr>
+    <tr><td><code>registerForTraitChanges</code></td><td>View（必须显式注册）</td><td><code>invalidate(.trait)</code></td><td>不注册系统不回调 sizeClass 变化</td></tr>
+    <tr><td><code>UIHingeInteraction</code></td><td>View（<code>addInteraction</code>）</td><td><code>hingeStatusDidChange(status)</code></td><td>折弯不改 bounds、无 reservedRegion 回调，靠它兜底</td></tr>
+    <tr><td><code>hasSeenDuoMarket</code></td><td>业务侧赋值</td><td><code>invalidate(.market)</code></td><td>业务已知机型的补充信号</td></tr>
+  </table>
+
+  <!-- 12 -->
+  <h2 id="s12"><span class="num">12</span>属性地图：先分清「从哪来」</h2>
+  <p class="lead">最容易混的根源是没分清属性属于哪一层、是<b>存下来的</b>还是<b>算出来的</b>。</p>
+  <div class="props">
+    <div class="prop-col">
+      <h4>输入信号 <span class="pill">外部给</span></h4>
+      <div class="prop"><span class="name">hasSeenDuoMarket</span><span class="kind k-store">存</span><div class="desc">业务告知「已确认 Duo 市场」。与设备特性无关。</div></div>
+      <div class="prop"><span class="name">host</span><span class="kind k-store">存·weak</span><div class="desc">宿主，用来读几何量。弱引用避免循环。</div></div>
+    </div>
+    <div class="prop-col">
+      <h4>内部推导 <span class="pill" style="background:var(--green-bg);color:#047857">自己算</span></h4>
+      <div class="prop"><span class="name">fold</span><span class="kind k-store">存</span><div class="desc">当前 active 折痕。active 的 division 推导而来。非 nil = 已折弯分屏。</div></div>
+      <div class="prop"><span class="name">hasDivisionRegion</span><span class="kind k-store">存</span><div class="desc">是否存在 division（<b>含 inactive</b>）→ 判断「是不是可折叠设备」。</div></div>
+      <div class="prop"><span class="name">occlusion</span><span class="kind k-store">存</span><div class="desc">活动遮挡区域（相机等）。</div></div>
+      <div class="prop"><span class="name">windowHasDivision</span><span class="kind k-calc">算</span><div class="desc">= <code>fold != nil</code>。只读计算属性，<b>不单独存</b>，避免第二个来源。</div></div>
+      <div class="prop"><span class="name">pendingReason</span><span class="kind k-priv">私有</span><div class="desc">本次刷新来源，供 dispatch 用。</div></div>
+      <div class="prop"><span class="name">lastHingeStatus</span><span class="kind k-priv">私有</span><div class="desc">铰链去重，角度微动不重排。</div></div>
+      <div class="prop"><span class="name">hasCompletedFirstLayout</span><span class="kind k-priv">私有</span><div class="desc">是否跑过首个 layout，喂给 state.isResolved。</div></div>
+    </div>
+    <div class="prop-col">
+      <h4>对外快照 <span class="pill" style="background:var(--blue-bg);color:#1d4ed8">发出去</span></h4>
+      <div class="prop"><span class="name">statePublisher</span><span class="kind k-store">存</span><div class="desc">CurrentValueSubject。晚订阅者立刻收到当前值。</div></div>
+      <div class="prop"><span class="name">state</span><span class="kind k-store">存</span><div class="desc">当前快照，用于去重（值没变就不重发）。</div></div>
+      <div class="prop"><span class="name">DuoViewState</span><span class="kind k-calc">值</span><div class="desc">发出去的包：size / safeArea / sizeClass / fold / occlusion / isDuo / isActive / isResolved。</div></div>
+    </div>
+  </div>
+
+  <!-- 13 -->
+  <h2 id="s13"><span class="num">13</span>三条判断式（背下来）</h2>
+  <div class="formula">
+    <div class="rule">isDuo = <span class="hl">hasDivisionRegion</span> || hasSeenDuoMarket</div>
+    <div class="why">判断「<b>是不是 Duo 设备</b>」。用含 inactive 的区域——全平展开时 division 仍在（inactive、宽度 0），所以能识别机型。只信 reservedRegions，不靠屏幕尺寸猜。</div>
+  </div>
+  <div class="formula">
+    <div class="rule">windowHasDivision = <span class="hl">fold != nil</span></div>
+    <div class="why">判断「<b>当前是否分屏</b>」。Apple 语义：division 区域 active = 设备被折弯、内容该分两块。由 fold 推导，不另存开关。</div>
+  </div>
+  <div class="formula">
+    <div class="rule">isActive = isDuo &amp;&amp; windowHasDivision</div>
+    <div class="why"><code>fold 非空 ⇒ hasDivisionRegion 为真 ⇒ isDuo 必真</code>，所以 <code>&amp;&amp; isDuo</code> 逻辑上冗余，保留只为表达语义。</div>
+  </div>
+
+  <!-- 14 -->
+  <h2 id="s14"><span class="num">14</span>最容易记混的几组</h2>
+  <div class="confuse">
+    <div class="row"><b>hasDivisionRegion</b>（含 inactive，判机型） <span class="sep">vs</span> <b>windowHasDivision</b>（只有 active，判当前分屏）
+      <span class="fix">记法：带 "Region" 的是「这块硬件在不在」，带 "windowHas" 的是「现在算不算分屏」。</span></div>
+    <div class="row"><b>fold</b>（Environment 内部常量） <span class="sep">vs</span> <b>state.fold</b>（对外快照里的副本）
+      <span class="fix">内部更新完再打包进 state 发出去。订阅者只看 state，不碰 Environment 内部。</span></div>
+    <div class="row"><b>updateConstants()</b>（读真值） <span class="sep">vs</span> <b>refresh()</b>（出结果）
+      <span class="fix">顺序固定：先 updateConstants 读 reservedRegions，再 refresh 打包发送。反了就会发出旧数据。</span></div>
+    <div class="row"><b>safeAreaInsets</b>（每 view 各自，含状态栏 / additional） <span class="sep">vs</span> <b>window.safeAreaInsets</b>（不含竖栏不对称）
+      <span class="fix">要拿 Split View 不对称安全区，读<b>应用根 view</b>，别读 window。折痕也不在 safeArea 里。</span></div>
+    <div class="row"><b>isResolved == false</b>（还没读到数） <span class="sep">vs</span> <b>isDuo == false</b>（确认不是 Duo）
+      <span class="fix">首个 layout 前 reservedRegions 全是空的，别把「空」当成「非 Duo」。等 isResolved 为 true 再下结论。</span></div>
+    <div class="row"><b>铰链角度</b>（交互 / 效果用） <span class="sep">vs</span> <b>reserved regions</b>（布局用）
+      <span class="fix">Apple 明确划分：布局永远走 reserved regions / arrangement，铰链只做交互。别拿角度算排版。</span></div>
+  </div>
+
+  <!-- 15 -->
+  <h2 id="s15"><span class="num">15</span>自检清单（对着勾）</h2>
+  <ul class="tight">
+    <li>全平展开（division inactive）时，我的判断是否<b>仍认得出这是 Duo</b>？</li>
+    <li>Split View 左 / 右两侧，我是否<b>逐边</b>读安全区，而不是「一边乘 2」？</li>
+    <li>present 出来的 VC，它的安全区增量是否也来自<b>同一份</b>计算（<code>DuoLayoutMetrics</code>）？</li>
+    <li>首个 layout 之前那段「未就绪窗口」，订阅者是否被 <code>isResolved</code> 正确拦住？</li>
+    <li>铰链回调是否<b>只触发重排</b>，而没有拿角度参与几何计算？</li>
+    <li>是否还有 <code>UIScreen.main</code> / idiom / orientation 的残留分支？</li>
+    <li>是否在 Device Hub 里<b>遍历了所有姿态 + 两侧 Split View + 过渡中间态</b>？</li>
+  </ul>
+
+  <div class="warn"><b>一句话主线：</b>不管哪种变化，都先变成一次 <code>invalidate</code>；真正的「读 + 算」只发生在 layout pass，且 <b>reservedRegions 是唯一的判断来源</b>。守住这条，就不会出现「两处各算一份、结果打架」。</div>
+
+</div>
+</body>
+</html>
