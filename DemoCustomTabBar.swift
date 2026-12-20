@@ -1,8 +1,8 @@
 import UIKit
 
-/// 占位：你原来的自定义 TabBar（6 个 item）。
-/// Duo 上被系统 UITabBar 取代显示，但「点击后切哪个内容」的逻辑仍在这里——
-/// 系统 TabBar 只把 index 转发进来，调用 select(_:)，保证行为完全一致。
+/// 占位：原自定义 TabBar 的 6 项定义（title / icon）。
+/// 现由 DuoSystemTabBarController 复用 `items` 作为系统 tab 的数据源；
+/// 内容切换仍由原结构负责——系统侧只把 index 通过 onSelect 转发回来。
 final class DemoCustomTabBar: UIView {
 
     struct Item {

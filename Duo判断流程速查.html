@@ -317,7 +317,7 @@
     <li>空间不够时（外屏横屏、键盘弹出、PiP 占据顶部）会发生<b>溢出</b>，用 <code>visibilityPriority</code> 决定谁先被收进「更多」。</li>
     <li>相关的 opt-out / 压缩行为 API 属 iOS 27.1：<code>toolbarVerticalBehavior</code>、<code>preferredVerticalBarBehavior</code>、<code>toolbarCompressionBehavior</code> 等。</li>
   </ul>
-  <div class="danger"><b>与本项目直接相关：</b>你们原来的自定义 TabBar 是手搭的，<b>系统不会把它搬进竖栏</b>；而如果改用「系统容器里的 tab bar」，又会遇到 iPhone 上「超过 5 个 tab 自动收进 More」的限制。这正是第 09 节要解决的矛盾。</div>
+  <div class="tip"><b>与本项目直接相关：</b>本项目已改用<b>系统容器</b>的 TabBar（<code>UITabBarController</code> + iOS 18 的 <code>UITab</code>），于是系统会把它的 bar <b>自动接管进竖栏</b>。原先担心的「iPhone 上超过 5 个 tab 会被收进 More」，在 Duo <b>展开后为 regular 宽度</b>时并不触发——竖屏可正常显示 6 个 tab；只有非竖屏形态才收缩为 5 个系统 tab + 1 个自定义（自定义由 <code>UITabAccessory</code> 承载）。详见第 09 节。</div>
 
   <!-- 05 -->
   <h2 id="s5"><span class="num">05</span>特性 D：Hinge API —— 只做交互，不做布局</h2>
@@ -413,8 +413,8 @@
     </tr>
     <tr>
       <td>竖栏（系统接管系统 bar）</td>
-      <td>系统容器的 navigation / toolbar / tabbar</td>
-      <td>我们手搭的 TabBar 不被接管 → 需要自己做形态切换（见第 04 节提醒）</td>
+      <td>系统容器：<code>UITabBarController</code> + <code>UITab</code>（iOS 18）、<code>UITabAccessory</code>（iOS 26）</td>
+      <td><code>DuoSystemTabBarController</code>：竖屏 <code>mode = .tabBar</code>（底部浮动条，6 个 tab）；其余形态 <code>mode = .tabSidebar</code>（侧栏，5 个 tab + 自定义「更多」由 <code>UITabAccessory</code> 承载）。bar 交由系统自动接管进竖栏</td>
     </tr>
   </table>
 
